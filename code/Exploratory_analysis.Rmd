@@ -1,0 +1,81 @@
+---
+title: "R Notebook"
+output: html_notebook
+---
+
+# Cleaning dataset
+
+```{r}
+library(tidyverse)
+
+df <- read_csv("./output/df_geral_long.csv") %>%
+  select(-any_of("Unnamed: 0")) %>%
+  mutate(
+    year = as.factor(year),
+    id = as.factor(id),
+    trt = as.factor(trt),
+    genotype = as.factor(genotype)
+  )
+
+# Physiological dataset
+df_phys <- df %>%
+  select(year, date, id, trt, genotype, dap,
+         physiological, physiological_values) %>%
+  distinct()
+
+# Vegetation indices dataset
+df_vi <- df %>%
+  select(year, date, id, trt, genotype, dap,
+         veg_ind, vegind_values) %>%
+  distinct()
+```
+
+```{r}
+ggplot(df_phys, aes(x = physiological_values)) +
+  geom_histogram(bins = 30, fill = "steelblue", color = "white") +
+  facet_wrap(~ physiological, scales = "free", ncol = 4) +
+  labs(
+    x = "Observed value",
+    y = "Frequency",
+    title = "Distribution of physiological parameters"
+  ) +
+  theme_bw()
+```
+
+```{r}
+ggplot(df_phys, aes(x = year, y = physiological_values, fill = year)) +
+  geom_boxplot(alpha = 0.7) +
+  facet_wrap(~ physiological, scales = "free_y", ncol = 4) +
+  labs(x = "Year", y = "Observed value") +
+  theme_bw() +
+  theme(legend.position = "none")
+```
+
+
+```{r}
+ggplot(df_vi, aes(x = dap, y = vegind_values, color = trt)) +
+  geom_point(alpha = 0.3) +
+  stat_summary(
+    aes(group = trt),
+    fun = mean,
+    geom = "line",
+    linewidth = 1
+  ) +
+  facet_wrap(~ veg_ind + year, scales = "free_y", ncol = 4) +
+  labs(
+    x = "Days after planting",
+    y = "Observed value",
+    color = "Treatment"
+  ) +
+  theme_bw()
+```
+
+
+```{r}
+ggplot(df_vi, aes(x = year, y = vegind_values, fill = year)) +
+  geom_boxplot() +
+  facet_wrap(~ veg_ind, scales = "free_y", ncol = 6) +
+  theme_bw() +
+  theme(legend.position = "none")
+```
+

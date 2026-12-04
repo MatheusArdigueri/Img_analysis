@@ -1,0 +1,67 @@
+---
+title: "Data Analysis"
+author: "Matheus Ardigueri"
+date: "2026-12-04"
+output: html_document
+---
+
+# Importing libraries
+
+```{r}
+library(dplyr)
+library(tidyverse)
+library(janitor)
+library(ggplot2)
+
+
+```
+
+# Uploading dataset
+
+```{r}
+df_total <- read.csv("./data/20,21-veg_indices_data.csv")
+
+df_total
+```
+
+# DF Cleaning names
+
+```{r}
+df_total_cleaned <- df_total %>%
+    clean_names()
+
+df_total_cleaned
+
+```
+
+# DF Long format
+
+```{r}
+
+df_long <- df_total_cleaned %>%
+  pivot_longer(cols = 7:22,
+              names_to = "physiological",
+              values_to = "physiological_values") %>%
+  pivot_longer(cols = 7:53,
+              names_to = "veg_ind",
+              values_to = "vegind_values")
+df_long  
+  
+write.csv(x = df_long,
+          file = "./output/df_geral_long.csv")
+
+```
+
+# Graph exploratory analysis
+
+```{r}
+
+vi_along_time <- ggplot(data = df_long,
+                        aes(x = dap,
+                            y = vegind_values,
+                            fill = trt
+                            )) +
+  facet_wrap(~ veg_ind)
+
+```
+
